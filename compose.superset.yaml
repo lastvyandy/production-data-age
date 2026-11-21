@@ -1,0 +1,22 @@
+name: production-age-bi
+services:
+  superset:
+    image: apache/superset:5.0.0-dev
+    environment:
+      SUPERSET_CONFIG_PATH: /app/config/superset_config.py
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Generate .env before running Compose}
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - ./docker/superset_config.py:/app/config/superset_config.py:ro
+      - superset_home:/app/superset_home
+    networks:
+      - age_network
+    restart: unless-stopped
+    command: ["gunicorn", "--bind", "0.0.0.0:8088", "--workers", "1", "--threads", "4", "--timeout", "120", "superset.app:create_app()"]
+networks:
+  age_network:
+    external: true
+    name: age_experiment_default
+volumes:
+  superset_home:

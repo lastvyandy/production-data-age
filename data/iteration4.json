@@ -1,0 +1,629 @@
+{
+  "metadata": {
+    "dataset_id": "aron_iteration4_v1",
+    "source_document": "Iteration4_AronArias_EN(1).pdf",
+    "graph": "production_iteration4",
+    "expected_node_count": 38,
+    "expected_edge_count": 46,
+    "implementation_decisions": [
+      "2026-11-01 and UTC+05:00 are synthetic timestamp assumptions added to the source clock times.",
+      "EX-001 and EX-002 identify OperationsResponse nodes, grouped in synthetic container OP-001.",
+      "SRSP-001 and SRSP-002 are execution-specific SegmentResponse identifiers added for the implementation.",
+      "Source SEG-001 maps to SRSP-001 executing OSEG-001, which corresponds to PS-001.",
+      "Source SEG-002 maps to SRSP-002 executing OSEG-002. OSEG-002 and PS-002 are added identifiers for the documented reprocess operation.",
+      "EA, SD, SPEC and PLAN identifiers are added technical identifiers for records described in the source.",
+      "degC encodes the source unit degrees Celsius. Values are unchanged.",
+      "Planning and specification data for EX-002 are unavailable and are omitted.",
+      "No tolerance limits or output plans are invented. Reference lot quantities are not additive production totals.",
+      "No location for EQ-002 is inferred. EX-001 retains the explicit HM-001 and OL-001 source context."
+    ],
+    "expected_results": {
+      "backward_from_LOT-C-R": {
+        "ancestor_lots": [
+          "LOT-C",
+          "LOT-A"
+        ],
+        "executions": [
+          "EX-002",
+          "EX-001"
+        ],
+        "parallel_output": "LOT-B"
+      },
+      "forward_from_LOT-A": {
+        "derived_lots": [
+          "LOT-B",
+          "LOT-C",
+          "LOT-C-R"
+        ],
+        "executions": [
+          "EX-001",
+          "EX-002"
+        ]
+      },
+      "EX-001": {
+        "input_kg": 1000,
+        "outputs_kg": {
+          "LOT-B": 600,
+          "LOT-C": 400
+        },
+        "equipment": "EQ-001",
+        "duration_min": 90
+      },
+      "EX-002": {
+        "input_kg": 400,
+        "outputs_kg": {
+          "LOT-C-R": 390
+        },
+        "equipment": "EQ-002",
+        "duration_min": 60
+      },
+      "EX-001_comparison": {
+        "temperature": {
+          "specified": 185,
+          "planned": 182,
+          "actual": 180,
+          "unit": "degC"
+        },
+        "pressure": {
+          "specified": 5.2,
+          "planned": 5.0,
+          "actual": 5.0,
+          "unit": "bar"
+        },
+        "duration": {
+          "specified": 85,
+          "planned": 80,
+          "actual": 90,
+          "unit": "min"
+        },
+        "input_quantity": {
+          "specified": 1000,
+          "planned": 1000,
+          "actual": 1000,
+          "unit": "kg"
+        }
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "HM-001",
+      "label": "HierarchyScope",
+      "properties": {
+        "name": "Production plant"
+      }
+    },
+    {
+      "id": "OL-001",
+      "label": "OperationalLocation",
+      "properties": {
+        "name": "Transformation area"
+      }
+    },
+    {
+      "id": "EQ-001",
+      "label": "Equipment",
+      "properties": {
+        "name": "Transformation line"
+      }
+    },
+    {
+      "id": "EQ-002",
+      "label": "Equipment",
+      "properties": {
+        "name": "Reprocess line"
+      }
+    },
+    {
+      "id": "MAT-001",
+      "label": "MaterialDefinition",
+      "properties": {
+        "name": "Initial material",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "MAT-002",
+      "label": "MaterialDefinition",
+      "properties": {
+        "name": "Intermediate material",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "MAT-003",
+      "label": "MaterialDefinition",
+      "properties": {
+        "name": "Reprocessed material",
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "LOT-A",
+      "label": "MaterialLot",
+      "properties": {
+        "reference_quantity": 1000,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "LOT-B",
+      "label": "MaterialLot",
+      "properties": {
+        "reference_quantity": 600,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "LOT-C",
+      "label": "MaterialLot",
+      "properties": {
+        "reference_quantity": 400,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "LOT-C-R",
+      "label": "MaterialLot",
+      "properties": {
+        "reference_quantity": 390,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "PS-001",
+      "label": "ProcessSegment",
+      "properties": {
+        "name": "Transformation"
+      }
+    },
+    {
+      "id": "PS-002",
+      "label": "ProcessSegment",
+      "properties": {
+        "name": "Reprocess"
+      }
+    },
+    {
+      "id": "OSEG-001",
+      "label": "OperationsSegment",
+      "properties": {
+        "name": "Transformation"
+      }
+    },
+    {
+      "id": "OSEG-002",
+      "label": "OperationsSegment",
+      "properties": {
+        "name": "Reprocess"
+      }
+    },
+    {
+      "id": "OD-001",
+      "label": "OperationsDefinition",
+      "properties": {
+        "name": "Transformation definition",
+        "reference_duration_min": 85,
+        "reference_input_quantity": 1000,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "OS-001",
+      "label": "OperationsSchedule",
+      "properties": {
+        "name": "Demo production schedule"
+      }
+    },
+    {
+      "id": "ORQ-001",
+      "label": "OperationsRequest",
+      "properties": {
+        "name": "Transformation request"
+      }
+    },
+    {
+      "id": "SRQ-001",
+      "label": "SegmentRequirement",
+      "properties": {
+        "planned_duration_min": 80,
+        "planned_input_quantity": 1000,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "OP-001",
+      "label": "OperationsPerformance",
+      "properties": {
+        "name": "Demo production performance"
+      }
+    },
+    {
+      "id": "EX-001",
+      "label": "OperationsResponse",
+      "properties": {
+        "name": "Transformation"
+      }
+    },
+    {
+      "id": "SRSP-001",
+      "label": "SegmentResponse",
+      "properties": {
+        "source_segment_id": "SEG-001",
+        "started_at": "2026-11-01T08:00:00+05:00",
+        "ended_at": "2026-11-01T09:30:00+05:00",
+        "actual_duration_min": 90
+      }
+    },
+    {
+      "id": "EX-002",
+      "label": "OperationsResponse",
+      "properties": {
+        "name": "Reprocess"
+      }
+    },
+    {
+      "id": "SRSP-002",
+      "label": "SegmentResponse",
+      "properties": {
+        "source_segment_id": "SEG-002",
+        "started_at": "2026-11-01T10:00:00+05:00",
+        "ended_at": "2026-11-01T11:00:00+05:00",
+        "actual_duration_min": 60
+      }
+    },
+    {
+      "id": "MA-001",
+      "label": "MaterialActual",
+      "properties": {
+        "role": "input",
+        "quantity": 1000,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "MA-002",
+      "label": "MaterialActual",
+      "properties": {
+        "role": "output",
+        "quantity": 600,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "MA-003",
+      "label": "MaterialActual",
+      "properties": {
+        "role": "output",
+        "quantity": 400,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "MA-004",
+      "label": "MaterialActual",
+      "properties": {
+        "role": "input",
+        "quantity": 400,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "MA-005",
+      "label": "MaterialActual",
+      "properties": {
+        "role": "output",
+        "quantity": 390,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "EA-001",
+      "label": "EquipmentActual",
+      "properties": {}
+    },
+    {
+      "id": "EA-002",
+      "label": "EquipmentActual",
+      "properties": {}
+    },
+    {
+      "id": "SD-001",
+      "label": "SegmentData",
+      "properties": {
+        "parameter_code": "TEMPERATURE",
+        "name": "Process temperature",
+        "value": 180,
+        "unit": "degC"
+      }
+    },
+    {
+      "id": "SD-002",
+      "label": "SegmentData",
+      "properties": {
+        "parameter_code": "PRESSURE",
+        "name": "Pressure",
+        "value": 5.0,
+        "unit": "bar"
+      }
+    },
+    {
+      "id": "SD-003",
+      "label": "SegmentData",
+      "properties": {
+        "parameter_code": "TEMPERATURE",
+        "name": "Reprocess temperature",
+        "value": 175,
+        "unit": "degC"
+      }
+    },
+    {
+      "id": "SPEC-TEMP-001",
+      "label": "ParameterSpecification",
+      "properties": {
+        "parameter_code": "TEMPERATURE",
+        "target_value": 185,
+        "unit": "degC"
+      }
+    },
+    {
+      "id": "SPEC-PRESS-001",
+      "label": "ParameterSpecification",
+      "properties": {
+        "parameter_code": "PRESSURE",
+        "target_value": 5.2,
+        "unit": "bar"
+      }
+    },
+    {
+      "id": "PLAN-TEMP-001",
+      "label": "PlannedParameter",
+      "properties": {
+        "parameter_code": "TEMPERATURE",
+        "planned_value": 182,
+        "unit": "degC"
+      }
+    },
+    {
+      "id": "PLAN-PRESS-001",
+      "label": "PlannedParameter",
+      "properties": {
+        "parameter_code": "PRESSURE",
+        "planned_value": 5.0,
+        "unit": "bar"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "LOT-A",
+      "type": "IS_INSTANCE_OF",
+      "target": "MAT-001"
+    },
+    {
+      "source": "LOT-B",
+      "type": "IS_INSTANCE_OF",
+      "target": "MAT-002"
+    },
+    {
+      "source": "LOT-C",
+      "type": "IS_INSTANCE_OF",
+      "target": "MAT-002"
+    },
+    {
+      "source": "LOT-C-R",
+      "type": "IS_INSTANCE_OF",
+      "target": "MAT-003"
+    },
+    {
+      "source": "OP-001",
+      "type": "HAS_RESPONSE",
+      "target": "EX-001"
+    },
+    {
+      "source": "EX-001",
+      "type": "HAS_SEGMENT_RESPONSE",
+      "target": "SRSP-001"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "EXECUTES_SEGMENT",
+      "target": "OSEG-001"
+    },
+    {
+      "source": "OP-001",
+      "type": "HAS_RESPONSE",
+      "target": "EX-002"
+    },
+    {
+      "source": "EX-002",
+      "type": "HAS_SEGMENT_RESPONSE",
+      "target": "SRSP-002"
+    },
+    {
+      "source": "SRSP-002",
+      "type": "EXECUTES_SEGMENT",
+      "target": "OSEG-002"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "HAS_MATERIAL_ACTUAL",
+      "target": "MA-001"
+    },
+    {
+      "source": "MA-001",
+      "type": "REFERS_TO_LOT",
+      "target": "LOT-A"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "HAS_MATERIAL_ACTUAL",
+      "target": "MA-002"
+    },
+    {
+      "source": "MA-002",
+      "type": "REFERS_TO_LOT",
+      "target": "LOT-B"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "HAS_MATERIAL_ACTUAL",
+      "target": "MA-003"
+    },
+    {
+      "source": "MA-003",
+      "type": "REFERS_TO_LOT",
+      "target": "LOT-C"
+    },
+    {
+      "source": "SRSP-002",
+      "type": "HAS_MATERIAL_ACTUAL",
+      "target": "MA-004"
+    },
+    {
+      "source": "MA-004",
+      "type": "REFERS_TO_LOT",
+      "target": "LOT-C"
+    },
+    {
+      "source": "SRSP-002",
+      "type": "HAS_MATERIAL_ACTUAL",
+      "target": "MA-005"
+    },
+    {
+      "source": "MA-005",
+      "type": "REFERS_TO_LOT",
+      "target": "LOT-C-R"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "HAS_EQUIPMENT_ACTUAL",
+      "target": "EA-001"
+    },
+    {
+      "source": "EA-001",
+      "type": "REFERS_TO_EQUIPMENT",
+      "target": "EQ-001"
+    },
+    {
+      "source": "SRSP-002",
+      "type": "HAS_EQUIPMENT_ACTUAL",
+      "target": "EA-002"
+    },
+    {
+      "source": "EA-002",
+      "type": "REFERS_TO_EQUIPMENT",
+      "target": "EQ-002"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "HAS_SEGMENT_DATA",
+      "target": "SD-001"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "HAS_SEGMENT_DATA",
+      "target": "SD-002"
+    },
+    {
+      "source": "SRSP-002",
+      "type": "HAS_SEGMENT_DATA",
+      "target": "SD-003"
+    },
+    {
+      "source": "OSEG-001",
+      "type": "HAS_PARAMETER_SPECIFICATION",
+      "target": "SPEC-TEMP-001"
+    },
+    {
+      "source": "OSEG-001",
+      "type": "HAS_PARAMETER_SPECIFICATION",
+      "target": "SPEC-PRESS-001"
+    },
+    {
+      "source": "SRQ-001",
+      "type": "HAS_PLANNED_PARAMETER",
+      "target": "PLAN-TEMP-001"
+    },
+    {
+      "source": "SRQ-001",
+      "type": "HAS_PLANNED_PARAMETER",
+      "target": "PLAN-PRESS-001"
+    },
+    {
+      "source": "HM-001",
+      "type": "HAS_LOCATION",
+      "target": "OL-001"
+    },
+    {
+      "source": "EQ-001",
+      "type": "LOCATED_IN",
+      "target": "OL-001"
+    },
+    {
+      "source": "OSEG-001",
+      "type": "CORRESPONDS_TO",
+      "target": "PS-001"
+    },
+    {
+      "source": "OSEG-002",
+      "type": "CORRESPONDS_TO",
+      "target": "PS-002"
+    },
+    {
+      "source": "OD-001",
+      "type": "HAS_OPERATIONS_SEGMENT",
+      "target": "OSEG-001"
+    },
+    {
+      "source": "OS-001",
+      "type": "HAS_REQUEST",
+      "target": "ORQ-001"
+    },
+    {
+      "source": "ORQ-001",
+      "type": "BASED_ON",
+      "target": "OD-001"
+    },
+    {
+      "source": "ORQ-001",
+      "type": "HAS_REQUIREMENT",
+      "target": "SRQ-001"
+    },
+    {
+      "source": "SRQ-001",
+      "type": "FOR_SEGMENT",
+      "target": "OSEG-001"
+    },
+    {
+      "source": "OSEG-001",
+      "type": "REQUIRES_EQUIPMENT",
+      "target": "EQ-001"
+    },
+    {
+      "source": "SRQ-001",
+      "type": "REQUIRES_EQUIPMENT",
+      "target": "EQ-001"
+    },
+    {
+      "source": "EX-001",
+      "type": "RESPONDS_TO",
+      "target": "ORQ-001"
+    },
+    {
+      "source": "SRSP-001",
+      "type": "FULFILLS_REQUIREMENT",
+      "target": "SRQ-001"
+    },
+    {
+      "source": "EX-001",
+      "type": "IN_SCOPE",
+      "target": "HM-001"
+    },
+    {
+      "source": "EX-001",
+      "type": "AT_LOCATION",
+      "target": "OL-001"
+    }
+  ]
+}
