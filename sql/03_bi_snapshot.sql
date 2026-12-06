@@ -295,6 +295,13 @@ INSERT INTO production_bi.equipment_snapshot SELECT * FROM i4_equipment;
 CREATE OR REPLACE VIEW production_bi.v_equipment AS
 SELECT * FROM production_bi.equipment_snapshot;
 
+-- Keep the segment and requirement equipment lists for dashboard comparisons.
+CREATE TABLE IF NOT EXISTS production_bi.required_equipment_snapshot AS
+SELECT owner_id, equipment_id FROM i4_required_equipment WITH NO DATA;
+TRUNCATE production_bi.required_equipment_snapshot;
+INSERT INTO production_bi.required_equipment_snapshot (owner_id, equipment_id)
+SELECT owner_id, equipment_id FROM i4_required_equipment;
+
 CREATE TABLE IF NOT EXISTS production_bi.genealogy_snapshot AS
 SELECT * FROM i4_steps WITH NO DATA;
 TRUNCATE production_bi.genealogy_snapshot;
@@ -347,3 +354,4 @@ UNION ALL SELECT 'genealogy', count(*) FROM production_bi.v_genealogy
 UNION ALL SELECT 'numeric_comparison', count(*) FROM production_bi.v_numeric_comparison;
 SELECT * FROM production_bi.refresh_status;
 SELECT 'BI_SNAPSHOT_OK' AS result;
+
