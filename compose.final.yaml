@@ -1,0 +1,42 @@
+name: production-age-final
+
+services:
+  age:
+    image: ${AGE_IMAGE:?Set AGE_IMAGE in docker/.env}
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_DB: production_db
+    volumes:
+      - age_data:/var/lib/postgresql
+      - ./sql:/project/sql:ro
+    networks:
+      default:
+        aliases:
+          - age_postgres_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d production_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  superset:
+    image: ${SUPERSET_IMAGE:?Set SUPERSET_IMAGE in docker/.env}
+    platform: linux/amd64
+    environment:
+      SUPERSET_CONFIG_PATH: /app/config/superset_config.py
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Set SUPERSET_SECRET_KEY in docker/.env}
+    ports:
+      - "127.0.0.1:${SUPERSET_PORT:-8089}:8088"
+    volumes:
+      - ./docker/superset_config.py:/app/config/superset_config.py:ro
+      - superset_home:/app/superset_home
+    depends_on:
+      age:
+        condition: service_healthy
+    command: ["gunicorn", "--bind", "0.0.0.0:8088", "--workers", "1", "--threads", "4", "--timeout", "120", "superset.app:create_app()"]
+
+volumes:
+  age_data:
+  superset_home:
