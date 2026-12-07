@@ -1,0 +1,135 @@
+# Installation guide
+
+## Requirements
+
+- Git, Python 3.10 or newer, and Docker with the Compose v2 plugin.
+- Linux/amd64 container support and sufficient free disk space for both images.
+- Local TCP port 8089 available.
+
+The procedure below was verified on Windows with PowerShell and Docker Desktop, using PostgreSQL 18.6, Apache AGE 1.8.0 and Apache Superset 5.0.0. The images are pinned to the digests reported by the tested installation. A fresh download on a second machine has not yet been verified.
+
+## 1. Get the repository
+
+Clone the repository and enter its root. During iteration 6, use the `iteration-6-finalization` branch; after integration, the same files are available on `main`.
+
+```powershell
+git clone https://github.com/lastvyandy/production-data-age.git
+cd production-data-age
+git switch iteration-6-finalization
+```
+
+If the final files are already on main, there is no need to switch branches.
+
+## 2. Create local configuration
+
+Run this block once from the repository root. It creates separate credentials and refuses to overwrite an existing configuration.
+
+```powershell
+& {
+    if (Test-Path .\docker\.env) {
+        throw 'Configuration already exists. Keep the existing file.'
+    }
+    $dbPassword = [Guid]::NewGuid().ToString('N')
+    $biPassword = [Guid]::NewGuid().ToString('N')
+    $secretKey = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+    @(
+        'AGE_IMAGE=apache/age@sha256:cd6e62c12924b0e04f69f5f23326c94a55ac13e77a66c7594da1c4f4328a397d'
+        'SUPERSET_IMAGE=apache/superset@sha256:d32d9db97be417edcbea0899e4357f0f5e9b9967875752055e7218d63dd306a5'
+        "POSTGRES_PASSWORD=$dbPassword"
+        "BI_PASSWORD=$biPassword"
+        "SUPERSET_SECRET_KEY=$secretKey"
+        'SUPERSET_PORT=8089'
+    ) | Set-Content .\docker\.env -Encoding ASCII
+    git check-ignore docker/.env
+}
+```
+
+Keep `docker/.env` private. It must not be committed. Keep the same secret key and database passwords when restarting an existing installation. If the local port is occupied, change `SUPERSET_PORT` before starting the stack and use that port in the browser.
+
+## 3. Initialize PostgreSQL and Apache AGE
+
+```powershell
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml config --quiet
+py scripts/setup_final_db.py
+```
+
+On systems where the Python launcher is unavailable, use `python` or `python3` instead of `py` (not separately tested). Stop if either command fails.
+
+The script starts the database, checks the versions, creates the graph, loads the fixture, executes the graph checks, refreshes the BI snapshots, creates dashboard views, executes analytical checks, configures the BI reader and updates PostgreSQL statistics.
+
+Expected results: 38 nodes, 46 relationships, 18 graph checks, 7 dashboard checks, two readable executions, and `FINAL_DB_OK`.
+
+## 4. Initialize Superset
+
+Run the following commands individually for the first installation. The admin creation command asks for a password and confirmation; keep the password private.
+
+```powershell
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset db upgrade
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset fab create-admin --username admin --firstname Demo --lastname Admin --email admin@example.invalid
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset init
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d superset
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml ps
+```
+
+Once Superset is healthy, check its HTTP endpoint:
+
+```powershell
+(Invoke-WebRequest -Uri 'http://localhost:8089/health' -UseBasicParsing).Content
+```
+
+The expected response is `OK`. Open http://localhost:8089 and sign in as `admin` using the password just created. This account is independent of PostgreSQL and any existing Superset instance.
+
+## 5. Restore the dashboards
+
+Open **Dashboards**, choose **Import dashboards**, and select `superset/exports/iteration-5-dashboards.zip`. Import the archive without extracting it.
+
+The exported database password is masked. If the import requests a password, copy the BI password locally with:
+
+```powershell
+((Get-Content .\docker\.env | Where-Object { $_ -match '^BI_PASSWORD=' }) -replace '^BI_PASSWORD=', '') | Set-Clipboard
+```
+
+Paste it into the database password field and complete the import. Clear the clipboard afterwards with `Set-Clipboard -Value ' '`.
+
+The restored database connection uses the following settings:
+
+| Setting | Value |
+|---|---|
+| Host | `age_postgres_test` (network alias inside the new stack) |
+| Port | 5432 |
+| Database | `production_db` |
+| Username | `production_superset` |
+| Password | Local `BI_PASSWORD` |
+
+If no password prompt appears and charts cannot connect, edit the imported database connection and enter the BI password. Do not use the PostgreSQL superuser or Superset web password for the data connection.
+
+Expected inventory: three dashboards, 19 charts and nine datasets. The exported dashboards may remain drafts; use the administrator account for the demonstration.
+
+## 6. Verify the installation
+
+Follow [the demonstration checklist](DEMONSTRATION.md). The three dashboards should load, their filters should return the expected values, and missing planned or specified values should remain unavailable.
+
+## 7. Stop or restart
+
+```powershell
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml stop
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d
+```
+
+These commands preserve the database and Superset metadata volumes. Do not use `down -v` unless deliberately deleting the isolated installation and all of its data. The earlier installation on port 8088 is not required by this stack.
+
+## Troubleshooting
+
+- If a container fails, inspect its logs with `docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml logs --tail 80 age superset`.
+- If the web login fails, reset only the new Superset administrator using the command below and try an incognito window. Cookies on localhost may interfere with another Superset instance.
+
+```powershell
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml exec superset superset fab reset-password --username admin
+```
+
+- If an image cannot be downloaded by digest, record the error rather than silently using a newer tag. Version checks in the setup script must pass.
+- If data loading fails, inspect the first failing check before proceeding. Do not restore dashboards against a partially initialized database.
+
+## Scope
+
+This is a local academic prototype. Superset uses SQLite metadata, a single Gunicorn worker, and a development image. CSP and rate-limit storage warnings are known limitations; the service is bound to loopback. Production hardening, automated graph refresh, real industrial data and large-scale performance tests are outside the verified scope.
