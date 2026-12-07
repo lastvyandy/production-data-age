@@ -80,7 +80,9 @@ The system reports differences rather than classifying them as violations: the f
 
 On 7 December 2026, the database was initialized in a new Docker project with separate volumes. All 25 automated SQL checks passed. Superset was initialized and the archived dashboards were imported. The operator confirmed that all 19 charts and the three scenario filters worked, and that the original installation remained functional.
 
-The new demonstration SQL file must be executed separately. Deployment on a second team member's machine and the final defense rehearsal remain to be completed.
+The read-only demonstration SQL script was also executed successfully on 7 December 2026 in the isolated environment. All nine result sets matched the expected values, including the parallel output, execution quantities and durations, numerical deviations and unavailable references for EX-002. The script completed with `DEMO_QUERIES_OK`.
+
+Deployment on a second team member's machine and the final defense rehearsal remain to be completed.
 
 ## 6. Suggested presentation sequence
 
