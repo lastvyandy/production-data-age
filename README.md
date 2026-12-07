@@ -49,7 +49,7 @@ The archive includes three dashboards, 19 charts, nine datasets and the database
 
 To restore the dashboards, prepare the PostgreSQL data sources, import the archive into Superset and configure the database connection credentials.
 
-Import into a separate Superset installation has not yet been tested.
+The archive was restored in an independent Superset installation during iteration 6.
 
 ### Current limitations
 
@@ -57,3 +57,15 @@ Import into a separate Superset installation has not yet been tested.
 - Missing specified and planned values are preserved as unavailable.
 - Numerical deviations are not classified as violations because acceptance tolerances have not been defined.
 - Material genealogy requires a single selected lot to avoid duplicate quantities.
+
+## Iteration 6 — Finalization and Defense Preparation
+
+A separate Docker Compose deployment reproduces the graph database and Superset environment without using the original containers or volumes. The database setup script initializes the graph, loads the fixture and runs all 25 SQL checks.
+
+The clean local installation was verified on 7 December 2026 with PostgreSQL 18.6, Apache AGE 1.8.0 and Superset 5.0.0. The three dashboards were restored and their behavior was checked by the operator.
+
+- [Installation guide](docs/INSTALLATION.md)
+- [Demonstration and validation](docs/DEMONSTRATION.md)
+- [Read-only demonstration queries](sql/06_demo_queries.sql)
+
+The remaining acceptance steps are to run the new demonstration query script, verify deployment on another team member's machine and rehearse the defense. The prototype is intended for local academic use, not production deployment.
