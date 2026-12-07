@@ -68,4 +68,4 @@ The clean local installation was verified on 7 December 2026 with PostgreSQL 18.
 - [Demonstration and validation](docs/DEMONSTRATION.md)
 - [Read-only demonstration queries](sql/06_demo_queries.sql)
 
-The remaining acceptance steps are to run the new demonstration query script, verify deployment on another team member's machine and rehearse the defense. The prototype is intended for local academic use, not production deployment.
+The read-only demonstration queries were executed successfully in the isolated environment and returned the expected results (`DEMO_QUERIES_OK`). The remaining acceptance steps are to verify deployment on another team member's machine and rehearse the defense. The prototype is intended for local academic use, not production deployment.
