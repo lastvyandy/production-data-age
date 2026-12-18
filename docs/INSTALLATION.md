@@ -6,54 +6,37 @@
 - Linux/amd64 container support and sufficient free disk space for both images.
 - Local TCP port 8089 available.
 
-The procedure below was verified on Windows with PowerShell and Docker Desktop, using PostgreSQL 18.6, Apache AGE 1.8.0 and Apache Superset 5.0.0. The images are pinned to the digests reported by the tested installation. A fresh download on a second machine has not yet been verified.
+The original local test used Docker Desktop on Windows, PostgreSQL 18.6, Apache AGE 1.8.0 and Superset 5.0.0. The commands below use PowerShell. Run each command separately and stop on error.
 
 ## 1. Get the repository
 
-Clone the repository and enter its root. During iteration 6, use the `iteration-6-finalization` branch; after integration, the same files are available on `main`.
-
 ```powershell
-git clone https://github.com/lastvyandy/production-data-age.git
-cd production-data-age
-git switch iteration-6-finalization
+git clone --branch iteration-6-clean-install https://github.com/lastvyandy/production-data-age.git
+Set-Location production-data-age
+docker compose version
+docker compose ls --all
+docker volume ls --filter "label=com.docker.compose.project=production-age-final"
 ```
 
-If the final files are already on main, there is no need to switch branches.
+Check the list for an existing `production-age-final` project or volumes. A new clone on the same Docker host can still reuse old volumes. For a clean test, use a Docker host with neither the project nor its volumes. If you already have a working installation, keep its original checkout and configuration and use section 7 to restart it.
 
-## 2. Create local configuration
-
-Run this block once from the repository root. It creates separate credentials and refuses to overwrite an existing configuration.
+## 2. Prepare the installation
 
 ```powershell
-& {
-    if (Test-Path .\docker\.env) {
-        throw 'Configuration already exists. Keep the existing file.'
-    }
-    $dbPassword = [Guid]::NewGuid().ToString('N')
-    $biPassword = [Guid]::NewGuid().ToString('N')
-    $secretKey = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
-    @(
-        'AGE_IMAGE=apache/age@sha256:cd6e62c12924b0e04f69f5f23326c94a55ac13e77a66c7594da1c4f4328a397d'
-        'SUPERSET_IMAGE=apache/superset@sha256:d32d9db97be417edcbea0899e4357f0f5e9b9967875752055e7218d63dd306a5'
-        "POSTGRES_PASSWORD=$dbPassword"
-        "BI_PASSWORD=$biPassword"
-        "SUPERSET_SECRET_KEY=$secretKey"
-        'SUPERSET_PORT=8089'
-    ) | Set-Content .\docker\.env -Encoding ASCII
-    git check-ignore docker/.env
-}
+py scripts/demo.py prepare
+git check-ignore docker/.env
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml pull
 ```
+
+Use `python` or `python3` if the Windows Python launcher is unavailable. The first command checks the fixture and dashboard archive, generates credentials in `docker/.env` if absent and validates Compose. Look for `Configuration OK`. Git should print `docker/.env`. The pull downloads both pinned images before database setup.
 
 Keep `docker/.env` private. It must not be committed. Keep the same secret key and database passwords when restarting an existing installation. If the local port is occupied, change `SUPERSET_PORT` before starting the stack and use that port in the browser.
 
 ## 3. Initialize PostgreSQL and Apache AGE
 
 ```powershell
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml config --quiet
 py scripts/setup_final_db.py
 ```
-
-On systems where the Python launcher is unavailable, use `python` or `python3` instead of `py` (not separately tested). Stop if either command fails.
 
 The script starts the database, checks the versions, creates the graph, loads the fixture, executes the graph checks, refreshes the BI snapshots, creates dashboard views, executes analytical checks, configures the BI reader and updates PostgreSQL statistics.
 
@@ -67,7 +50,7 @@ Run the following commands individually for the first installation. The admin cr
 docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset db upgrade
 docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset fab create-admin --username admin --firstname Demo --lastname Admin --email admin@example.invalid
 docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset init
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d superset
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d --wait superset
 docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml ps
 ```
 
@@ -107,13 +90,25 @@ Expected inventory: three dashboards, 19 charts and nine datasets. The exported 
 
 ## 6. Verify the installation
 
+Run this after importing the ZIP.
+
+```powershell
+py scripts/demo.py check
+```
+
+The check reads the published port, calls Superset's health endpoint and connects from the Superset container to PostgreSQL with the local BI password. It checks both execution IDs, counts the dashboards, charts and datasets in the local SQLite metadata, then runs the nine SQL queries. Expect `Superset health OK`, `BI login and executions OK`, `Superset inventory OK` and finally `DEMO_QUERIES_OK`.
+
+The counts assume an empty Superset installation before import. This test uses the password in `docker/.env` directly. Open the charts to verify the password saved during import and test the filters.
+
 Follow [the demonstration checklist](DEMONSTRATION.md). The three dashboards should load, their filters should return the expected values, and missing planned or specified values should remain unavailable.
 
 ## 7. Stop or restart
 
+Run the first command to stop the stack. To resume, run the second command and repeat section 6.
+
 ```powershell
 docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml stop
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d
+docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d --wait
 ```
 
 These commands preserve the database and Superset metadata volumes. Do not use `down -v` unless deliberately deleting the isolated installation and all of its data. The earlier installation on port 8088 is not required by this stack.
