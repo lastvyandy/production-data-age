@@ -2,6 +2,12 @@
 
 End-to-end production data analysis using PostgreSQL, Apache AGE and Apache Superset.
 
+## Run the prototype
+
+For a fresh installation, follow the [Windows installation guide](docs/INSTALLATION.md). It covers Docker image downloads, database setup, the Superset admin account and dashboard import.
+
+After importing the dashboards, run `py scripts/demo.py check` from the repository root. Open [Superset](http://localhost:8089) and use the [scenario checklist](docs/DEMONSTRATION.md) to compare the charts with the SQL results.
+
 ## Iteration 4
 
 * Implement the graph model.
@@ -68,4 +74,4 @@ The clean local installation was verified on 7 December 2026 with PostgreSQL 18.
 - [Demonstration and validation](docs/DEMONSTRATION.md)
 - [Read-only demonstration queries](sql/06_demo_queries.sql)
 
-The read-only demonstration queries were executed successfully in the isolated environment and returned the expected results (`DEMO_QUERIES_OK`). The remaining acceptance steps are to verify deployment on another team member's machine and rehearse the defense. The prototype is intended for local academic use, not production deployment.
+The read-only demonstration queries were executed successfully in the isolated environment and returned the expected results (`DEMO_QUERIES_OK`). The new prepare and check commands still need an end-to-end test on a second machine. The prototype is intended for local academic use, not production deployment.
