@@ -8,13 +8,13 @@ The demonstration shows how production data stored in an Apache AGE property gra
 
 Follow [the installation guide](INSTALLATION.md). Open the final Superset instance on http://localhost:8089 (http://localhost:8090 for the second installation). Run the commands from the matching clone. Use the local administrator account.
 
-Run the read-only demonstration queries from the repository root:
+If you just ran `py scripts/demo.py check`, use the results already in your terminal. To repeat only the nine read-only queries, run this from the repository root.
 
 ```powershell
 docker compose --env-file docker/.env -f compose.final.yaml exec -T age psql -X -v ON_ERROR_STOP=1 -U postgres -d production_db -f /project/sql/06_demo_queries.sql
 ```
 
-The script switches to the BI reader role inside a read-only transaction. Its last line should be `DEMO_QUERIES_OK`. The graph-level queries and 18 fixture checks are available separately in `sql/02_queries.sql`.
+The script switches to the BI reader role inside a read-only transaction. Compare the returned values with sections 2–4. The last line should be `DEMO_QUERIES_OK`. The graph-level queries and 18 fixture checks are available separately in `sql/02_queries.sql`.
 
 ## 2. AS-01 — Production Traceability
 
