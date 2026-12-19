@@ -6,7 +6,7 @@ End-to-end production data analysis using PostgreSQL, Apache AGE and Apache Supe
 
 For a fresh installation, follow the [Windows installation guide](docs/INSTALLATION.md). It covers Docker image downloads, database setup, the Superset admin account and dashboard import.
 
-After importing the dashboards, run `py scripts/demo.py check` from the repository root. Open [Superset](http://localhost:8089) and use the [scenario checklist](docs/DEMONSTRATION.md) to compare the charts with the SQL results.
+After importing the dashboards, run `py scripts/demo.py check` from the repository root. Open [the default instance](http://localhost:8089) or [the separate test instance](http://localhost:8090) and use the [scenario checklist](docs/DEMONSTRATION.md) to compare the charts with the SQL results.
 
 ## Iteration 4
 
@@ -74,4 +74,6 @@ The clean local installation was verified on 7 December 2026 with PostgreSQL 18.
 - [Demonstration and validation](docs/DEMONSTRATION.md)
 - [Read-only demonstration queries](sql/06_demo_queries.sql)
 
-The read-only demonstration queries were executed successfully in the isolated environment and returned the expected results (`DEMO_QUERIES_OK`). The new prepare and check commands still need an end-to-end test on a second machine. The prototype is intended for local academic use, not production deployment.
+On 19 December 2026, a fresh clone on the same Windows computer was deployed as `production-age-clean` with new volumes and credentials. All 25 checks passed. After the dashboard import, `py scripts/demo.py check` confirmed 3 dashboards, 19 charts and 9 datasets. The nine demonstration queries matched the previous results. See the [test record](docs/DEMONSTRATION.md#clean-installation-on-19-december-2026) for the values observed in Superset.
+
+This prototype uses synthetic data for local demonstrations. Deployment on another computer remains unverified.
