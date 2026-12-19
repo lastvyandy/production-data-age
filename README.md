@@ -4,9 +4,9 @@ End-to-end production data analysis using PostgreSQL, Apache AGE and Apache Supe
 
 ## Run the prototype
 
-For a fresh installation, follow the [Windows installation guide](docs/INSTALLATION.md). It covers Docker image downloads, database setup, the Superset admin account and dashboard import.
+Start with the [Windows installation guide](docs/INSTALLATION.md). You need Git, Python 3.10+ and Docker Desktop. The guide covers the database, Superset and the dashboard import. The default URL is http://localhost:8089.
 
-After importing the dashboards, run `py scripts/demo.py check` from the repository root. Open [the default instance](http://localhost:8089) or [the separate test instance](http://localhost:8090) and use the [scenario checklist](docs/DEMONSTRATION.md) to compare the charts with the SQL results.
+Already installed? [Restart the existing services](docs/INSTALLATION.md#restart-an-existing-installation) and follow the [three demo scenarios](docs/DEMONSTRATION.md).
 
 ## Iteration 4
 
