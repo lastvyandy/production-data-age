@@ -18,17 +18,36 @@ docker compose ls --all
 docker volume ls --filter "label=com.docker.compose.project=production-age-final"
 ```
 
-Check the list for an existing `production-age-final` project or volumes. A new clone on the same Docker host can still reuse old volumes. For a clean test, use a Docker host with neither the project nor its volumes. If you already have a working installation, keep its original checkout and configuration and use section 7 to restart it.
+Check the list for an existing `production-age-final` project or volumes. A new clone on the same Docker host can still reuse old volumes. For a clean test, use a new project with empty volumes. If you already have a working installation, keep its original checkout and configuration and use section 7 to restart it.
 
 ## 2. Prepare the installation
+
+The default project is `production-age-final`. Use a fresh PowerShell session without overrides for `COMPOSE_PROJECT_NAME` or `SUPERSET_PORT`. For a second installation on the same machine, clone into a separate folder, run the first two commands below and follow the steps for a second installation before pulling the images.
 
 ```powershell
 py scripts/demo.py prepare
 git check-ignore docker/.env
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml pull
 ```
 
-Use `python` or `python3` if the Windows Python launcher is unavailable. The first command checks the fixture and dashboard archive, generates credentials in `docker/.env` if absent and validates Compose. Look for `Configuration OK`. Git should print `docker/.env`. The pull downloads both pinned images before database setup.
+### Second installation only
+
+In the new clone only, edit the generated `docker/.env`. Change `SUPERSET_PORT=8089` to `SUPERSET_PORT=8090` and add `COMPOSE_PROJECT_NAME=production-age-clean` on its own line. Use port 8090 throughout the guide. Check that the new project has no containers or volumes. Both lists should be empty.
+
+```powershell
+docker ps -a --filter "label=com.docker.compose.project=production-age-clean" --format "{{.Names}}"
+docker volume ls --filter "label=com.docker.compose.project=production-age-clean" --format "{{.Name}}"
+```
+
+### Check the target and download the images
+
+Confirm the project name before pulling or starting services. Expect `production-age-final` for the default installation or `production-age-clean` for the second one. Stop if the name differs.
+
+```powershell
+(docker compose --env-file docker/.env -f compose.final.yaml config --format json | ConvertFrom-Json).name
+docker compose --env-file docker/.env -f compose.final.yaml pull
+```
+
+Use `python` or `python3` if the Windows Python launcher is unavailable. The prepare command checks the fixture and dashboard archive, generates credentials in `docker/.env` if absent and validates Compose. Look for `Configuration OK`. Git should print `docker/.env`. The pull downloads both pinned images before database setup.
 
 Keep `docker/.env` private. It must not be committed. Keep the same secret key and database passwords when restarting an existing installation. If the local port is occupied, change `SUPERSET_PORT` before starting the stack and use that port in the browser.
 
@@ -47,11 +66,11 @@ Expected results: 38 nodes, 46 relationships, 18 graph checks, 7 dashboard check
 Run the following commands individually for the first installation. The admin creation command asks for a password and confirmation; keep the password private.
 
 ```powershell
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset db upgrade
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset fab create-admin --username admin --firstname Demo --lastname Admin --email admin@example.invalid
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml run --rm superset superset init
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d --wait superset
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml ps
+docker compose --env-file docker/.env -f compose.final.yaml run --rm superset superset db upgrade
+docker compose --env-file docker/.env -f compose.final.yaml run --rm superset superset fab create-admin --username admin --firstname Demo --lastname Admin --email admin@example.invalid
+docker compose --env-file docker/.env -f compose.final.yaml run --rm superset superset init
+docker compose --env-file docker/.env -f compose.final.yaml up -d --wait superset
+docker compose --env-file docker/.env -f compose.final.yaml ps
 ```
 
 Once Superset is healthy, check its HTTP endpoint:
@@ -107,19 +126,19 @@ Follow [the demonstration checklist](DEMONSTRATION.md). The three dashboards sho
 Run the first command to stop the stack. To resume, run the second command and repeat section 6.
 
 ```powershell
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml stop
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml up -d --wait
+docker compose --env-file docker/.env -f compose.final.yaml stop
+docker compose --env-file docker/.env -f compose.final.yaml up -d --wait
 ```
 
 These commands preserve the database and Superset metadata volumes. Do not use `down -v` unless deliberately deleting the isolated installation and all of its data. The earlier installation on port 8088 is not required by this stack.
 
 ## Troubleshooting
 
-- If a container fails, inspect its logs with `docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml logs --tail 80 age superset`.
+- If a container fails, inspect its logs with `docker compose --env-file docker/.env -f compose.final.yaml logs --tail 80 age superset`.
 - If the web login fails, reset only the new Superset administrator using the command below and try an incognito window. Cookies on localhost may interfere with another Superset instance.
 
 ```powershell
-docker compose --env-file docker/.env -p production-age-final -f compose.final.yaml exec superset superset fab reset-password --username admin
+docker compose --env-file docker/.env -f compose.final.yaml exec superset superset fab reset-password --username admin
 ```
 
 - If an image cannot be downloaded by digest, record the error rather than silently using a newer tag. Version checks in the setup script must pass.
