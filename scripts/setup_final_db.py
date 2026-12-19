@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ENV = ROOT / "docker" / ".env"
 COMPOSE = [
     "docker", "compose", "--env-file", str(ENV),
-    "-p", "production-age-final", "-f", str(ROOT / "compose.final.yaml"),
+    "-f", str(ROOT / "compose.final.yaml"),
 ]
 PSQL = COMPOSE + [
     "exec", "-T", "age", "psql", "-X", "-v", "ON_ERROR_STOP=1",
