@@ -1,5 +1,7 @@
 # Superset connection — Iteration 4
 
+These notes cover the original port 8088 setup. For a new installation, follow the [current guide](docs/INSTALLATION.md). It creates both services and the Docker network.
+
 ## Local setup
 
 Superset runs from compose.superset.yaml and joins age_experiment_default.
