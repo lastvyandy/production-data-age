@@ -82,7 +82,20 @@ On 7 December 2026, the database was initialized in a new Docker project with se
 
 The read-only demonstration SQL script was also executed successfully on 7 December 2026 in the isolated environment. All nine result sets matched the expected values, including the parallel output, execution quantities and durations, numerical deviations and unavailable references for EX-002. The script completed with `DEMO_QUERIES_OK`.
 
-Deployment on a second team member's machine and the final defense rehearsal remain to be completed.
+### Clean installation on 19 December 2026
+
+The test used a fresh clone of commit `4636ccc` on the same Windows computer. Docker created a separate network and two new volumes for `production-age-clean`. Superset ran on port 8090. Both image pulls succeeded. The host already had local copies of the images.
+
+The database setup loaded 38 nodes and 46 edges and passed all 25 checks. After the ZIP import, `py scripts/demo.py check` confirmed the health endpoint, BI login and inventory. All nine query results matched the earlier run.
+
+| Restored dashboard | Observed result |
+|---|---|
+| AS-01, LOT-C-R | 2 ancestors, 2 related executions and 0 descendants |
+| AS-02, EX-001 | 1000 kg in, 600 kg and 400 kg out, 90 minutes on EQ-001 |
+| AS-03, EX-001 | Actual temperature was 2 °C below plan and duration was 10 minutes above plan |
+| AS-03, EX-002 | 175 °C, 60 minutes, 400 kg and EQ-002. Missing references and deviations appeared as N/A. The pressure chart returned no rows. |
+
+A separate computer has yet to be tested.
 
 ## 6. Suggested presentation sequence
 
