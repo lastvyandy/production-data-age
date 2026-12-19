@@ -4,15 +4,31 @@
 
 - Git, Python 3.10 or newer, and Docker with the Compose v2 plugin.
 - Linux/amd64 container support and sufficient free disk space for both images.
-- Local TCP port 8089 available.
+- Local TCP port 8089 available for the default installation or 8090 for the separate test installation.
 
 The original local test used Docker Desktop on Windows, PostgreSQL 18.6, Apache AGE 1.8.0 and Superset 5.0.0. The commands below use PowerShell. Run each command separately and stop on error.
 
 ## 1. Get the repository
 
+Choose one of the following blocks. Start in the parent directory of your projects.
+
+### Default installation
+
 ```powershell
 git clone --branch iteration-6-clean-install https://github.com/lastvyandy/production-data-age.git
 Set-Location production-data-age
+```
+
+### Separate installation on the same computer
+
+```powershell
+git clone --branch iteration-6-clean-install https://github.com/lastvyandy/production-data-age.git production-data-age-clean
+Set-Location production-data-age-clean
+```
+
+### Check existing projects
+
+```powershell
 docker compose version
 docker compose ls --all
 docker volume ls --filter "label=com.docker.compose.project=production-age-final"
@@ -22,7 +38,7 @@ Check the list for an existing `production-age-final` project or volumes. A new 
 
 ## 2. Prepare the installation
 
-The default project is `production-age-final`. Use a fresh PowerShell session without overrides for `COMPOSE_PROJECT_NAME` or `SUPERSET_PORT`. For a second installation on the same machine, clone into a separate folder, run the first two commands below and follow the steps for a second installation before pulling the images.
+The default project is `production-age-final`. Use a fresh PowerShell session without overrides for `COMPOSE_PROJECT_NAME` or `SUPERSET_PORT`. Run the commands below in the folder you selected in section 1.
 
 ```powershell
 py scripts/demo.py prepare
@@ -47,7 +63,7 @@ Confirm the project name before pulling or starting services. Expect `production
 docker compose --env-file docker/.env -f compose.final.yaml pull
 ```
 
-Use `python` or `python3` if the Windows Python launcher is unavailable. The prepare command checks the fixture and dashboard archive, generates credentials in `docker/.env` if absent and validates Compose. Look for `Configuration OK`. Git should print `docker/.env`. The pull downloads both pinned images before database setup.
+Use `python` or `python3` if the Windows Python launcher is unavailable. The prepare command checks the fixture and dashboard archive, generates credentials in `docker/.env` if absent and validates Compose. Look for `Configuration OK`. Git should print `docker/.env`. Docker can reuse cached layers when pulling the pinned images.
 
 Keep `docker/.env` private. It must not be committed. Keep the same secret key and database passwords when restarting an existing installation. If the local port is occupied, change `SUPERSET_PORT` before starting the stack and use that port in the browser.
 
@@ -76,10 +92,13 @@ docker compose --env-file docker/.env -f compose.final.yaml ps
 Once Superset is healthy, check its HTTP endpoint:
 
 ```powershell
-(Invoke-WebRequest -Uri 'http://localhost:8089/health' -UseBasicParsing).Content
+$address = docker compose --env-file docker/.env -f compose.final.yaml port superset 8088
+$baseUrl = "http://$address"
+Write-Output $baseUrl
+(Invoke-WebRequest -Uri "$baseUrl/health" -UseBasicParsing).Content
 ```
 
-The expected response is `OK`. Open http://localhost:8089 and sign in as `admin` using the password just created. This account is independent of PostgreSQL and any existing Superset instance.
+The expected response is `OK`. Open the printed URL and sign in as `admin` using the password just created. This account is independent of PostgreSQL and any existing Superset instance.
 
 ## 5. Restore the dashboards
 
